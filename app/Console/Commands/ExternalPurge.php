@@ -49,6 +49,7 @@ class ExternalPurge extends Command
                 $interviewIds = DB::table('interview')->whereIn('id_result', $chunk)->pluck('id_interview')->all();
 
                 DB::table('answer')->whereIn('id_submission', $subIds)->delete();
+                DB::table('saq_indicator_scores')->whereIn('id_submission', $subIds)->delete();
                 DB::table('submission_evaluators')->whereIn('id_submission', $subIds)->delete();
                 DB::table('visitasi_evaluators')->whereIn('id_visit', $visitIds)->delete();
                 DB::table('interview_evaluators')->whereIn('id_interview', $interviewIds)->delete();

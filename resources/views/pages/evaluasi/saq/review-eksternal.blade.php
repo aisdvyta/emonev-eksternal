@@ -1,10 +1,10 @@
-<x-layouts.app title="Review Kuesioner SAQ - HaloKIP">
+<x-layouts.app title="Review SAQ - HaloKIP">
     <div class="space-y-6">
-        <x-ui.page-header title="Review Kuesioner SAQ"
+        <x-ui.page-header title="Review SAQ"
             description="Pantau visualisasi skor per indikator, peta sebaran lolos/gugur SAQ, dan arsip Google Drive review SAQ seluruh Kabupaten/Kota."
             :breadcrumb="[
                 'Monitoring Kegiatan' => '#',
-                'Kuesioner SAQ' => route('penilai-eksternal.monitor-kues'),
+                'Review SAQ' => route('penilai-eksternal.monitor-kues'),
             ]">
         </x-ui.page-header>
 
@@ -24,7 +24,16 @@
         </div>
 
         {{-- Livewire Saq Review Section --}}
-        <livewire:evaluasi.saq-review-section :periodeId="$period?->id_periode" />
+        @if ($period)
+            <livewire:evaluasi.saq-review-section :periodeId="$period->id_periode" />
+        @else
+            <div class="rounded-2xl bg-white border border-abubiru shadow-xs p-8 text-center">
+                <div class="text-sm font-bold text-biru6">Belum ada data periode</div>
+                <p class="mt-1 text-xs sm:text-sm text-slate-500">
+                    Data Review SAQ akan muncul setelah sinkronisasi dari sistem pusat selesai. Silakan coba lagi beberapa menit lagi.
+                </p>
+            </div>
+        @endif
     </div>
 
     @push('styles')

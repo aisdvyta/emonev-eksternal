@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Schema;
@@ -72,6 +73,11 @@ class SnapshotImporter
             'cols' => ['id_result', 'status', 'interview_status', 'submitted_at', 'evaluated_at'],
             'datetimes' => ['submitted_at', 'evaluated_at'],
         ],
+        // Agregat skor SAQ per indikator (hanya submission final) untuk halaman Review SAQ; bukan skor per jawaban.
+        'saq_indicator_scores' => [
+            'pk' => ['id_submission', 'id_indicators'],
+            'cols' => ['earned'],
+        ],
         'answer' => [
             'pk' => ['id_answer'],
             'cols' => ['id_submission', 'id_question', 'id_indicators', 'answer', 'link_ppid', 'link_drive'],
@@ -110,7 +116,7 @@ class SnapshotImporter
      */
     private const PRUNABLE = [
         'users', 'periods', 'master_satker', 'master_indikator', 'master_sub_indikator', 'master_pertanyaan',
-        'master_pembobotan', 'master_link', 'result', 'submissions', 'answer', 'submission_evaluators',
+        'master_pembobotan', 'master_link', 'result', 'submissions', 'saq_indicator_scores', 'answer', 'submission_evaluators',
         'visitasi', 'interview', 'visitasi_evaluators', 'interview_evaluators', 'kabag_komentars',
     ];
 
@@ -197,7 +203,42 @@ class SnapshotImporter
             Schema::enableForeignKeyConstraints();
         }
 
+        $this->forgetCaches();
+
         return $summary;
+    }
+
+    /**
+     * Cache aplikasi yang isinya berasal dari data hasil sinkronisasi. Import memakai query builder (tanpa event
+     * model), jadi tanpa ini daftar periode/satker/indikator lama bisa bertahan hingga 1 jam setelah snapshot masuk
+     * (mis. halaman Review SAQ kosong sampai cache habis).
+     */
+    private const CACHE_KEYS = [
+        'periods_desc', 'satkers_not_3500', 'satkers_not_3500_by_kode', 'total_kabkot', 'dynamic_max_scores_by_ind',
+        'master_indicators_all', 'master_indicator_ids', 'master_questions_count', 'master_questions_max_scores',
+        'indicators_tree', 'pembobotan_config_default', 'saq_category_weights_default', 'operators_by_satker',
+        'evaluators_with_roles_saq', 'evaluators_with_roles_visitasi', 'evaluators_with_roles_wawancara',
+        'evaluators_with_roles_wawancara_internal', 'evaluators_with_roles_wawancara_external',
+    ];
+
+    private const CACHE_KEYS_PER_PERIOD = [
+        'pembobotan_stage_order_', 'pembobotan_config_', 'pembobotan_indicator_order_', 'saq_category_weights_',
+    ];
+
+    private function forgetCaches(): void
+    {
+        try {
+            foreach (self::CACHE_KEYS as $key) {
+                Cache::forget($key);
+            }
+            foreach (DB::table('periods')->pluck('id_periode') as $id) {
+                foreach (self::CACHE_KEYS_PER_PERIOD as $prefix) {
+                    Cache::forget($prefix . $id);
+                }
+            }
+        } catch (\Throwable) {
+            // Kegagalan cache tidak boleh menggagalkan sinkronisasi; cache akan kedaluwarsa sendiri.
+        }
     }
 
     // ---------------------------------------------------------------- users

@@ -441,7 +441,7 @@ class NavigationService
                 $stageLinks = [
                     'saq' => [
                         'href' => '/penilai-eksternal/monitor-kues',
-                        'label' => 'Kuesioner SAQ',
+                        'label' => 'Review SAQ',
                         'active' => Request::is('penilai-eksternal/monitor-kues*', 'penilai-eksternal/review-kues*', 'evaluasi/saq*'),
                     ],
                     'visitasi' => [
@@ -456,9 +456,11 @@ class NavigationService
                     ],
                 ];
 
-                $monitoringChildren = [];
+                // Review SAQ selalu tampil untuk penilai eksternal (ringkasan nilai SAQ seluruh Kab/Kota), walau belum
+                // ada penugasan. Tahap lain (Visitasi/Wawancara) hanya muncul bila ditugaskan, mengikuti urutan tahapan.
+                $monitoringChildren = [$stageLinks['saq']];
                 foreach ($stageOrder as $stageKey) {
-                    if (!empty($assigned[$stageKey]) && isset($stageLinks[$stageKey])) {
+                    if ($stageKey !== 'saq' && !empty($assigned[$stageKey]) && isset($stageLinks[$stageKey])) {
                         $monitoringChildren[] = $stageLinks[$stageKey];
                     }
                 }
@@ -787,14 +789,15 @@ class NavigationService
             case 'penilai_eksternal':
                 $assigned = self::getAssignedStagesForUser();
                 $stageLinks = [
-                    'saq' => ['href' => '/penilai-eksternal/monitor-kues', 'label' => 'Kuesioner SAQ', 'pattern' => 'penilai-eksternal/monitor-kues*,penilai-eksternal/review-kues*,evaluasi/saq*'],
+                    'saq' => ['href' => '/penilai-eksternal/monitor-kues', 'label' => 'Review SAQ', 'pattern' => 'penilai-eksternal/monitor-kues*,penilai-eksternal/review-kues*,evaluasi/saq*'],
                     'visitasi' => ['href' => '/penilai-eksternal/monitor-visitasi', 'label' => 'Visitasi & Verif. Faktual', 'pattern' => 'penilai-eksternal/monitor-visitasi*,penilai-eksternal/review-visitasi*,evaluasi/visitasi*'],
                     'wawancara' => ['href' => '/penilai-eksternal/monitor-wawancara', 'label' => 'Wawancara', 'pattern' => 'penilai-eksternal/monitor-wawancara*,penilai-eksternal/review-wawancara*,evaluasi/wawancara*'],
                 ];
 
-                $monLinks = [];
+                // Review SAQ selalu tampil; Visitasi/Wawancara hanya bila ditugaskan (urutan mengikuti tahapan aktif).
+                $monLinks = [$stageLinks['saq']];
                 foreach ($stageOrder as $stageKey) {
-                    if (($stageKey === 'saq' || !empty($assigned[$stageKey])) && isset($stageLinks[$stageKey])) {
+                    if ($stageKey !== 'saq' && !empty($assigned[$stageKey]) && isset($stageLinks[$stageKey])) {
                         $monLinks[] = $stageLinks[$stageKey];
                     }
                 }

@@ -150,10 +150,10 @@ class SaqReviewSection extends Component
             $submissionIds = $submissionsInPeriod->pluck('id_submission')->filter()->values();
 
             if ($submissionIds->isNotEmpty()) {
-                $answersSummaryBySubmission = \App\Models\Answer::whereIn('id_submission', $submissionIds)
-                    ->selectRaw('id_submission, id_indicators, sum(answer_score) as earned')
-                    ->groupBy('id_submission', 'id_indicators')
-                    ->get()
+                // Satelit tidak menyimpan skor per jawaban; pusat mengirim agregat skor per indikator
+                // (hanya untuk submission yang SAQ-nya sudah final) ke tabel saq_indicator_scores.
+                $answersSummaryBySubmission = \App\Models\SaqIndicatorScore::whereIn('id_submission', $submissionIds)
+                    ->get(['id_submission', 'id_indicators', 'earned'])
                     ->groupBy('id_submission');
             }
         }
@@ -190,15 +190,24 @@ class SaqReviewSection extends Component
         // Sesuai tema app.css:
         // Lolos: hijau (#388E3C)
         // Gugur: merah2 (#E82D1F)
+        // Draft penilaian (sementara, belum dikirim/final): kuning1 (#F7B750)
         // Belum dinilai: abumuda (#D1D5D8)
         $COLOR_LOLOS = '#388E3C';
         $COLOR_GUGUR = '#E82D1F';
+        $COLOR_DRAFT = '#F7B750';
         $COLOR_BELUM = '#D1D5D8';
+
+        // KKM SAQ mengikuti pengaturan periode (sama dengan yang dipakai saat finalisasi), default 80
+        $threshold = (float) ($penilaianService->getPembobotanConfig($currentPeriod?->id_periode)->threshold_saq ?? 80.0);
+
+        // Skor draft (sementara) hanya untuk evaluator/super evaluator/admin; penilai eksternal hanya melihat hasil final
+        $showDraft = auth()->user()?->role?->nama_role !== 'penilai_eksternal';
 
         $satkerScores = [];
         $satkerRawScores = [];
         $countLolos = 0;
         $countGugur = 0;
+        $countDraft = 0;
         $countBelum = 0;
 
         foreach ($satkers as $satker) {
@@ -209,17 +218,23 @@ class SaqReviewSection extends Component
             $score = 0.0;
             $status = 0;
             $isFinished = false;
+            $isDraft = false;
 
             if ($sub && in_array((int) $sub->status, [5, 6, 7, 8]) && $sub->result?->ques_score !== null) {
                 $score = (float) $sub->result->ques_score;
                 $status = (int) $sub->status;
                 $isFinished = true;
+            } elseif ($showDraft && $sub && in_array((int) $sub->status, [3, 4]) && $sub->result?->ques_score !== null) {
+                // Evaluator sudah menyimpan penilaian (draft) tetapi belum mengirim hasil final
+                $score = (float) $sub->result->ques_score;
+                $status = (int) $sub->status;
+                $isDraft = true;
             }
 
-            // Aturan KKM SAQ: Threshold = 80
+            // Aturan KKM SAQ: nilai total >= threshold periode -> Lolos
             // Jika penilaian sudah final/selesai:
             if ($isFinished) {
-                if ($status === 8 || $score < 80) {
+                if ($status === 8 || $score < $threshold) {
                     $statusText = 'Gugur';
                     $color = $COLOR_GUGUR;
                     $countGugur++;
@@ -228,6 +243,10 @@ class SaqReviewSection extends Component
                     $color = $COLOR_LOLOS;
                     $countLolos++;
                 }
+            } elseif ($isDraft) {
+                $statusText = 'Draft Penilaian (sementara)';
+                $color = $COLOR_DRAFT;
+                $countDraft++;
             } else {
                 $statusText = 'Belum Dinilai';
                 $color = $COLOR_BELUM;
@@ -241,11 +260,23 @@ class SaqReviewSection extends Component
                 'color' => $color,
             ];
 
+            // Kunci wajib sesuai jenis satker. Sebelumnya 'Kabupaten X' dan 'Kota X' diisi untuk SEMUA satker,
+            // sehingga Kota (diproses belakangan) menimpa Kabupaten yang senama (Probolinggo, Pasuruan, Kediri,
+            // Blitar, Malang, Madiun, Mojokerto) dan warna/skor kabupaten di peta jadi salah.
+            $isKota = stripos($satkerName, 'Kota') !== false;
+            $typedName = ($isKota ? 'Kota ' : 'Kabupaten ') . $justDistrict;
+
             $satkerScores[$cleanName] = $dataItem;
             $satkerScores[$satkerName] = $dataItem;
-            $satkerScores[$justDistrict] = $dataItem;
-            $satkerScores['Kabupaten ' . $justDistrict] = $dataItem;
-            $satkerScores['Kota ' . $justDistrict] = $dataItem;
+            $satkerScores[$typedName] = $dataItem;
+            if ($isKota) {
+                // Nama fitur geojson untuk kota ditulis tanpa spasi ("KotaProbolinggo")
+                $satkerScores['Kota' . $justDistrict] = $dataItem;
+            }
+            // Nama tanpa jenis ("Probolinggo") ambigu: kabupaten diutamakan, kota tidak boleh menimpa
+            if (!$isKota || !isset($satkerScores[$justDistrict])) {
+                $satkerScores[$justDistrict] = $dataItem;
+            }
 
             if ($score > 0) {
                 $satkerRawScores[$satkerName] = $score;
@@ -265,7 +296,10 @@ class SaqReviewSection extends Component
             'regionScores' => $regionScores,
             'countLolos' => $countLolos,
             'countGugur' => $countGugur,
+            'countDraft' => $countDraft,
+            'showDraft' => $showDraft,
             'countBelum' => $countBelum,
+            'threshold' => $threshold,
         ]);
     }
 }

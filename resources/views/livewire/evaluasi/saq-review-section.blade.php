@@ -99,6 +99,12 @@ class="mb-6 space-y-6">
                 <span class="w-2.5 h-2.5 rounded-full bg-merah2"></span>
                 Gugur: <strong class="font-black">{{ $countGugur }}</strong>
             </span>
+            @if ($showDraft)
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-kuning1/10 text-oren2 border border-kuning1/30 shadow-2xs">
+                <span class="w-2.5 h-2.5 rounded-full bg-kuning1"></span>
+                Draft: <strong class="font-black">{{ $countDraft }}</strong>
+            </span>
+            @endif
             <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-abumuda/40 text-slate-600 border border-abumuda shadow-2xs">
                 <span class="w-2.5 h-2.5 rounded-full bg-abumuda"></span>
                 Belum Dinilai: <strong class="font-black">{{ $countBelum }}</strong>
@@ -301,12 +307,18 @@ class="mb-6 space-y-6">
             <div class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs font-bold mt-4 border-t border-slate-100 pt-4 pb-1">
                 <span class="inline-flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-hijau shrink-0"></span>
-                    <span class="text-slate-700">Lolos (Nilai SAQ &ge; 80)</span>
+                    <span class="text-slate-700">Lolos (Nilai SAQ &ge; {{ rtrim(rtrim(number_format($threshold, 2, '.', ''), '0'), '.') }})</span>
                 </span>
                 <span class="inline-flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-merah2 shrink-0"></span>
-                    <span class="text-slate-700">Gugur (Nilai SAQ &lt; 80)</span>
+                    <span class="text-slate-700">Gugur (Nilai SAQ &lt; {{ rtrim(rtrim(number_format($threshold, 2, '.', ''), '0'), '.') }})</span>
                 </span>
+                @if ($showDraft)
+                <span class="inline-flex items-center gap-2">
+                    <span class="w-3 h-3 rounded-full bg-kuning1 shrink-0"></span>
+                    <span class="text-slate-700">Draft Penilaian (sementara)</span>
+                </span>
+                @endif
                 <span class="inline-flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-abumuda shrink-0"></span>
                     <span class="text-slate-500">Belum Dinilai</span>
@@ -1006,8 +1018,11 @@ class="mb-6 space-y-6">
 
             // Legends: Lolos, Gugur, Belum Dinilai (sesuai app.css)
             var legends = [
-                { text: 'Lolos (Nilai SAQ \u2265 80)', color: '#388E3C' },
-                { text: 'Gugur (Nilai SAQ < 80)', color: '#E82D1F' },
+                { text: 'Lolos (Nilai SAQ \u2265 {{ rtrim(rtrim(number_format($threshold, 2, '.', ''), '0'), '.') }})', color: '#388E3C' },
+                { text: 'Gugur (Nilai SAQ < {{ rtrim(rtrim(number_format($threshold, 2, '.', ''), '0'), '.') }})', color: '#E82D1F' },
+                @if ($showDraft)
+                { text: 'Draft Penilaian (sementara)', color: '#F7B750' },
+                @endif
                 { text: 'Belum Dinilai', color: '#D1D5D8' }
             ];
 

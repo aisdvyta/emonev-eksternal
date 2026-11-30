@@ -76,8 +76,9 @@ Tabel dan kolom yang diterima (kunci utama dicetak tebal):
 | `master_indikator` | **id_indicators**, nama_indikator, deskripsi_indikator |
 | `master_sub_indikator` | **id_sub_indicators**, id_indicators, nama_sub_indikator |
 | `master_pertanyaan` | **id_master_pertanyaan**, order_no, id_sub_indicators, id_indicators, ques_text, ques_description, doc_requirement, link_drive, link_ppid, bobot_pertanyaan |
-| `result` | **id_result**, kode_satker, id_periode (tanpa skor) |
-| `submissions` | **id_submission**, id_result, status |
+| `result` | **id_result**, kode_satker, id_periode, ques_score (nilai SAQ **hanya** untuk submission yang SAQ-nya sudah final; selain itu `null`; tanpa skor tahap lain) |
+| `submissions` | **id_submission**, id_result, status (Kab/Kota di luar penugasan hanya berstatus 5 = lolos SAQ atau 8 = gugur; interview_status/submitted_at/evaluated_at kosong) |
+| `saq_indicator_scores` | **id_submission, id_indicators**, earned (agregat jumlah skor jawaban per indikator, hanya submission final; bukan skor per jawaban). Dipakai halaman Review SAQ |
 | `answer` | **id_answer**, id_submission, id_question, id_indicators, answer, link_ppid, link_drive (**tanpa** answer_score/evaluator_note) |
 | `submission_evaluators` | **id_submission, id_user** |
 | `visitasi` | **id_visit**, id_result, visit_mode, link_meet_visitasi, visit_at, link_buktidukung, is_final |

@@ -105,6 +105,37 @@ class SnapshotImportTest extends TestCase
         }
     }
 
+    public function test_saq_indicator_scores_are_imported_updated_and_pruned(): void
+    {
+        $snap = $this->sampleSnapshot();
+        $snap['data']['saq_indicator_scores'] = [['id_submission' => 60, 'id_indicators' => 1, 'earned' => 4.5]];
+        app(SnapshotImporter::class)->import($snap);
+        $this->assertDatabaseHas('saq_indicator_scores', ['id_submission' => 60, 'id_indicators' => 1, 'earned' => 4.5]);
+
+        // Kirim ulang dengan nilai baru: ter-update, tidak menggandakan baris.
+        $snap['data']['saq_indicator_scores'][0]['earned'] = 5;
+        app(SnapshotImporter::class)->import($snap);
+        $this->assertSame(1, DB::table('saq_indicator_scores')->count());
+        $this->assertEquals(5, DB::table('saq_indicator_scores')->value('earned'));
+
+        // Snapshot penuh berikutnya tanpa baris itu: dipangkas.
+        $snap['data']['saq_indicator_scores'] = [];
+        $snap['prune'] = ['saq_indicator_scores'];
+        app(SnapshotImporter::class)->import($snap);
+        $this->assertSame(0, DB::table('saq_indicator_scores')->count());
+    }
+
+    public function test_import_clears_stale_app_caches(): void
+    {
+        \Illuminate\Support\Facades\Cache::put('periods_desc', 'basi', 3600);
+        \Illuminate\Support\Facades\Cache::put('satkers_not_3500_by_kode', 'basi', 3600);
+
+        app(SnapshotImporter::class)->import($this->sampleSnapshot());
+
+        $this->assertNull(\Illuminate\Support\Facades\Cache::get('periods_desc'));
+        $this->assertNull(\Illuminate\Support\Facades\Cache::get('satkers_not_3500_by_kode'));
+    }
+
     public function test_full_snapshot_deactivates_external_accounts_missing_at_pusat(): void
     {
         $this->seedPortal(); // user 100 (penilai_eksternal) dan 101
