@@ -88,7 +88,9 @@ class MonitorWawancaraTable extends Component
             $this->totalLolos = $mySubmissions->count();
             $this->completedCount = $mySubmissions->filter(function($sub) use ($userId) {
                 $myEval = $sub->interview?->evaluators->firstWhere('id_user', $userId);
-                return $myEval && $myEval->score !== null && !$myEval->is_draft;
+                // Selesai bila penilai ini sudah mengirim, atau nilai wawancara Kab/Kota sudah final (termasuk yang
+                // dipublikasikan otomatis H+1 walau penilai ini masih draft).
+                return $myEval && (($myEval->score !== null && !$myEval->is_draft) || $sub->interview?->interview_score !== null);
             })->count();
             $this->notCompletedCount = max(0, $this->totalLolos - $this->completedCount);
             return;

@@ -140,10 +140,12 @@
         }
 
         $stepperPercent = $progressPercent ?? 0;
+        // Jeda antar tahap: tahap sebelumnya selesai, tahap berikutnya belum dimulai (bukan aktif).
+        $phaseWaiting = (bool) ($phaseWaiting ?? false);
 
         $steps = [];
         foreach ($rawSteps as $idx => $stg) {
-            $isActive = $idx === $activeStageIndex && $phase !== 'Selesai / Terpublikasi';
+            $isActive = $idx === $activeStageIndex && $phase !== 'Selesai / Terpublikasi' && !$phaseWaiting;
             $isDone = $idx < $activeStageIndex || $phase === 'Selesai / Terpublikasi';
 
             $statusText = $isDone
@@ -176,7 +178,7 @@
                         <div class="bg-biru5/60 px-3 py-1 rounded-full flex items-center shadow-xs">
                             <span class="w-2 h-2 rounded-full mr-2 shrink-0 animate-pulse-biru"></span>
                             <span class="text-xs font-bold text-biru1">
-                                Fase Saat Ini: {{ $phase }}
+                                Fase Saat Ini: {{ $phaseWaiting ? 'Menunggu ' . $phase : $phase }}
                             </span>
                         </div>
                     </div>

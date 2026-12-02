@@ -43,6 +43,8 @@
         $phaseInfo = $period->getPhaseInfo($submission ?? $status);
         $phase = $phaseInfo['phase'];
         $stepperPercent = $phaseInfo['stepperPercent'];
+        // Jeda antar tahap: tahap sebelumnya selesai, tahap berikutnya belum dimulai (bukan aktif).
+        $phaseWaiting = (bool) ($phaseInfo['waiting'] ?? false);
 
         $dashStageOrder = \App\Models\MasterPembobotan::getActiveStageOrder($period?->id_periode);
 
@@ -127,7 +129,7 @@
 
         $steps = [];
         foreach ($rawSteps as $idx => $stg) {
-            $isActive = ($idx === $activeStageIndex && $phase !== 'Selesai / Terpublikasi');
+            $isActive = ($idx === $activeStageIndex && $phase !== 'Selesai / Terpublikasi' && !$phaseWaiting);
             $isDone = ($idx < $activeStageIndex || $phase === 'Selesai / Terpublikasi');
 
             if ($status == 8 && $idx > 0) {
@@ -156,7 +158,7 @@
                         <div class="bg-biru5/60 px-3 py-1 rounded-full flex items-center shadow-xs">
                             <span class="w-2 h-2 rounded-full mr-2 shrink-0 animate-pulse-biru"></span>
                             <span class="text-xs font-bold text-biru1">
-                                Fase Saat Ini: {{ $phase }}
+                                Fase Saat Ini: {{ $phaseWaiting ? 'Menunggu ' . $phase : $phase }}
                             </span>
                         </div>
                     </div>

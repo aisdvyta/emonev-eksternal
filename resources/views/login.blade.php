@@ -106,9 +106,9 @@
     <header
         class="relative z-20 w-full max-w-full px-4 sm:px-6 md:px-10 pt-4 md:pt-6 flex items-center justify-between select-none">
         <div class="flex items-center pointer-events-none">
-            <img src="{{ asset('images/bpsjatimIkon.webp') }}" alt="BPS Provinsi Jawa Timur"
+            <img src="{{ asset('images/bpsjatimIkon.webp') }}?v=2" alt="BPS Provinsi Jawa Timur"
                 class="h-8.5 sm:h-12 md:h-14 lg:h-18 w-auto object-contain">
-            <img src="{{ asset('images/pstjatimIkon.webp') }}" alt="Pelayanan Statistik Terpadu Jatim"
+            <img src="{{ asset('images/pstjatimIkon.webp') }}?v=2" alt="Pelayanan Statistik Terpadu Jatim"
                 class="h-8.5 sm:h-12 md:h-14 lg:h-18 w-auto object-contain">
         </div>
 
@@ -172,7 +172,7 @@
                             </p>
                             <div class="pt-4">
 
-                                <button type="button" onclick="showSelectionStep()"
+                                <button type="button" onclick="showFormView()"
                                     class="w-full sm:w-auto bg-biru2 hover:bg-biru1 text-white font-bold text-base px-8 py-4 rounded-2xl shadow-lg shadow-biru1/25 hover:shadow-xl hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center justify-center gap-3 cursor-pointer group">
                                     <svg class="w-5 h-5 text-white/90 group-hover:translate-x-1 transition-transform"
                                         fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -185,87 +185,10 @@
                         </div>
                     </div>
 
-                    <!-- STATE 2: MODAL SELECTION (Pilih Asal User BPS vs Eksternal) -->
-                    <div id="view-selection" class="hidden transition-all duration-300 ease-in-out">
-                        <div class="flex items-center gap-2 mb-4">
-                            <button type="button" onclick="showHeroView()"
-                                class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-biru1 transition-colors bg-white/80 border border-slate-200 px-3 py-1.5 rounded-full cursor-pointer">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5"
-                                    viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round"
-                                        d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-                                </svg>
-                                <span>Kembali</span>
-                            </button>
-                        </div>
-                        <div>
-                            <h3 class="text-slate-400 font-bold text-sm tracking-wide">Selamat datang</h3>
-                            <h1 class="text-2xl md:text-3xl font-black text-biru2 tracking-tight mt-1">Dari mana Anda
-                                berasal?</h1>
-                        </div>
-
-                        <div class="mt-6 space-y-4">
-                            <!-- Option 1: Pegawai BPS (SSO) -->
-                            <a href="{{ config('external.pusat_url') }}"
-                                class="w-full bg-biru2 hover:bg-biru1 text-white p-4.5 rounded-2xl font-bold shadow-md shadow-biru1/20 hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-between group cursor-pointer border border-biru1/30">
-
-                                <div class="flex items-center gap-3.5">
-                                    <div
-                                        class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                                        <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor"
-                                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
-                                            viewBox="0 0 24 24">
-                                            <rect x="4" y="2" width="16" height="20" rx="2" />
-                                            <path d="M9 6h2v2H9z" />
-                                            <path d="M13 6h2v2h-2z" />
-                                            <path d="M9 11h2v2H9z" />
-                                            <path d="M13 11h2v2h-2z" />
-                                            <path d="M10 22v-4h4v4" />
-                                        </svg>
-                                    </div>
-                                    <div class="text-left">
-                                        <div class="text-sm font-extrabold text-white">Badan Pusat Statistik</div>
-                                        <div class="text-[11px] font-medium text-white/80">Login via Single Sign-On (SSO
-                                            BPS)</div>
-                                    </div>
-                                </div>
-                                <svg class="w-5 h-5 text-white/80 group-hover:translate-x-1 transition-transform shrink-0"
-                                    fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                                </svg>
-                            </a>
-
-                            <!-- Option 2: Pihak Eksternal / Non-BPS -->
-                            <button type="button" onclick="showFormView()"
-                                class="w-full bg-white hover:bg-slate-50 border border-abubiru text-slate-800 p-4.5 rounded-2xl font-bold shadow-sm hover:shadow-md hover:scale-[1.01] active:scale-[0.99] transition-all flex items-center justify-between group cursor-pointer">
-                                <div class="flex items-center gap-3.5">
-                                    <div
-                                        class="w-10 h-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round"
-                                                d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
-                                        </svg>
-                                    </div>
-                                    <div class="text-left">
-                                        <div class="text-sm font-extrabold text-slate-900">Selain Badan Pusat Statistik
-                                        </div>
-                                        <div class="text-[11px] font-medium text-slate-500">Badan Publik / Pengguna
-                                            Eksternal</div>
-                                    </div>
-                                </div>
-                                <svg class="w-5 h-5 text-slate-400 group-hover:translate-x-1 transition-transform shrink-0"
-                                    fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
-                                </svg>
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- STATE 3: FORM LOGIN ASLI (LOGIN BOX LAMA) -->
+                    <!-- STATE 2: FORM LOGIN (username & password) -->
                     <div id="view-form" class="hidden transition-all duration-300 ease-in-out">
                         <div class="flex items-center gap-2 mb-4">
-                            <button type="button" onclick="showSelectionStep()"
+                            <button type="button" onclick="showHeroView()"
                                 class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-500 hover:text-biru1 transition-colors bg-white/80 border border-slate-200 px-3 py-1.5 rounded-full cursor-pointer">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5"
                                     viewBox="0 0 24 24">
@@ -756,7 +679,6 @@
     <!-- State Switcher Scripts -->
     <script>
         const viewHero = document.getElementById('view-hero');
-        const viewSelection = document.getElementById('view-selection');
         const viewForm = document.getElementById('view-form');
 
         let currentNav = 'home';
@@ -946,31 +868,20 @@
 
         function showHeroView() {
             switchNav('home');
-            viewSelection.classList.add('hidden');
             viewForm.classList.add('hidden');
             viewHero.classList.remove('hidden');
-        }
-
-        function showSelectionStep() {
-            switchNav('home');
-            viewHero.classList.add('hidden');
-            viewForm.classList.add('hidden');
-            viewSelection.classList.remove('hidden');
         }
 
         function showFormView() {
             switchNav('home');
             viewHero.classList.add('hidden');
-            viewSelection.classList.add('hidden');
             viewForm.classList.remove('hidden');
         }
 
-        // Auto open form / selection jika ada alert error / session
+        // Auto open form jika ada alert error / session
         document.addEventListener('DOMContentLoaded', () => {
-            @if ($errors->any())
+            @if ($errors->any() || session('error') || session('success'))
                 showFormView();
-            @elseif (session('error') || session('success'))
-                showSelectionStep();
             @endif
         });
 

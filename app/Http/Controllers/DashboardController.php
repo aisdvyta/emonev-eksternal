@@ -190,6 +190,7 @@ class DashboardController extends Controller
         $phaseInfo = $period->getPhaseInfo($allSubmissions);
         $phase = $phaseInfo['phase'];
         $progressPercent = $phaseInfo['stepperPercent'];
+        $phaseWaiting    = (bool) ($phaseInfo['waiting'] ?? false);
 
         $lolosCount     = $allSubmissions->whereIn('status', [5, 6, 7])->count();
         $gugurCount     = $allSubmissions->where('status', 8)->count();
@@ -214,6 +215,7 @@ class DashboardController extends Controller
             'regionScores'      => $regionScores,
             'satkerScores'      => $satkerScores,
             'phase'             => $phase,
+            'phaseWaiting'      => $phaseWaiting,
             'progressPercent'   => $progressPercent,
             'lolosCount'        => $lolosCount,
             'gugurCount'        => $gugurCount,
@@ -327,6 +329,7 @@ class DashboardController extends Controller
         $agenda = [];
         $steps = [];
         $phase = 'Pengisian Kuesioner';
+        $phaseWaiting = false;
         $stepperPercent = 0;
 
         if ($activePeriod) {
@@ -397,6 +400,7 @@ class DashboardController extends Controller
             $phaseInfo = $activePeriod->getPhaseInfo();
             $phase = $phaseInfo['phase'];
             $stepperPercent = $phaseInfo['stepperPercent'];
+            $phaseWaiting = (bool) ($phaseInfo['waiting'] ?? false);
 
             $evalEndObj = $activePeriod->eval_end ? Carbon::parse($activePeriod->eval_end)->endOfDay() : null;
             $isEvalExpired = $evalEndObj && now()->greaterThan($evalEndObj);
@@ -483,7 +487,7 @@ class DashboardController extends Controller
 
             $steps = [];
             foreach ($rawSteps as $idx => $stg) {
-                $isActive = ($idx === $activeStageIndex && $phase !== 'Selesai / Terpublikasi');
+                $isActive = ($idx === $activeStageIndex && $phase !== 'Selesai / Terpublikasi' && !$phaseWaiting);
                 $isDone = ($idx < $activeStageIndex || $phase === 'Selesai / Terpublikasi');
 
                 if ($status == 8 && $idx > 0) {
@@ -510,6 +514,7 @@ class DashboardController extends Controller
             'agenda'         => $agenda,
             'steps'          => $steps,
             'phase'          => $phase,
+            'phaseWaiting'   => $phaseWaiting,
             'stepperPercent' => $stepperPercent,
         ]);
     }
@@ -571,6 +576,7 @@ class DashboardController extends Controller
         $phaseInfo       = $period->getPhaseInfo();
         $phase           = $phaseInfo['phase'];
         $progressPercent = $phaseInfo['stepperPercent'];
+        $phaseWaiting    = (bool) ($phaseInfo['waiting'] ?? false);
 
         return view('pages.dashboard.index', [
             'role'               => 'penilai_eksternal',
@@ -582,6 +588,7 @@ class DashboardController extends Controller
             'upcomingInterviews' => $upcomingInterviews,
             'agenda'             => $agenda,
             'phase'              => $phase,
+            'phaseWaiting'       => $phaseWaiting,
             'progressPercent'    => $progressPercent,
         ]);
     }

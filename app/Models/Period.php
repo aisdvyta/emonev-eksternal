@@ -277,15 +277,19 @@ class Period extends Model
 
     /**
      * Hitung tahapan fase aktif dan persentase stepper MURNI berdasarkan tanggal hari ini vs tanggal periode di database dan urutan tahapan aktif.
+     *
+     * Kunci `waiting` bernilai true bila `phase` yang dikembalikan BELUM dimulai: hari ini berada di jeda setelah
+     * tahap sebelumnya berakhir (tahap sebelumnya selesai) atau sebelum tahap pertama dibuka.
+     *
      * @param mixed $ignored
-     * @return array{phase: string, stepperPercent: int}
+     * @return array{phase: string, stepperPercent: int, waiting: bool}
      */
     public function getPhaseInfo($ignored = null): array
     {
         $today = now()->toDateString();
 
         if ($this->result_end && $today > $this->result_end) {
-            return ['phase' => 'Selesai / Terpublikasi', 'stepperPercent' => 100];
+            return ['phase' => 'Selesai / Terpublikasi', 'stepperPercent' => 100, 'waiting' => false];
         }
 
         $stageOrder = MasterPembobotan::getActiveStageOrder($this->id_periode);
@@ -330,24 +334,31 @@ class Period extends Model
         foreach ($stages as $idx => $stg) {
             if ($stg['start'] && $stg['end'] && $today >= $stg['start'] && $today <= $stg['end']) {
                 $pct = $totalStages > 1 ? (int) round(($idx / ($totalStages - 1)) * 100) : 0;
-                return ['phase' => $stg['phase'], 'stepperPercent' => $pct];
+                return ['phase' => $stg['phase'], 'stepperPercent' => $pct, 'waiting' => false];
             }
         }
 
         // 2. Jika hari ini sebelum stage pertama
         if (!empty($stages[0]['start']) && $today < $stages[0]['start']) {
-            return ['phase' => $stages[0]['phase'], 'stepperPercent' => 0];
+            return ['phase' => $stages[0]['phase'], 'stepperPercent' => 0, 'waiting' => true];
         }
 
         // 3. Jika hari ini berada di antara jeda stage atau setelah stage tertentu
         for ($i = $totalStages - 1; $i >= 0; $i--) {
             if (!empty($stages[$i]['start']) && $today >= $stages[$i]['start']) {
                 $pct = $totalStages > 1 ? (int) round(($i / ($totalStages - 1)) * 100) : 0;
-                return ['phase' => $stages[$i]['phase'], 'stepperPercent' => $pct];
+
+                // Jeda antar tahap: tahap ini sudah berakhir dan tahap berikutnya belum dibuka. Tahap ini dianggap
+                // selesai (stepper berhenti di tahap ini), tahap berikutnya "belum dimulai" (waiting).
+                if ($i < $totalStages - 1 && !empty($stages[$i]['end']) && $today > $stages[$i]['end']) {
+                    return ['phase' => $stages[$i + 1]['phase'], 'stepperPercent' => $pct, 'waiting' => true];
+                }
+
+                return ['phase' => $stages[$i]['phase'], 'stepperPercent' => $pct, 'waiting' => false];
             }
         }
 
-        return ['phase' => 'Pengisian Kuesioner', 'stepperPercent' => 0];
+        return ['phase' => 'Pengisian Kuesioner', 'stepperPercent' => 0, 'waiting' => false];
     }
 
     public function getTahunAttribute()
