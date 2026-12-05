@@ -2,7 +2,6 @@
 
 namespace App\Livewire\Evaluasi;
 
-use App\Helpers\RegionMapHelper;
 use App\Models\MasterIndikator;
 use App\Models\MasterLink;
 use App\Models\MasterPertanyaan;
@@ -189,11 +188,11 @@ class SaqReviewSection extends Component
         // 2. Data Skor dan Status Lolos/Gugur SAQ untuk Peta
         // Sesuai tema app.css:
         // Lolos: hijau (#388E3C)
-        // Gugur: merah2 (#E82D1F)
+        // Gugur: merah1 (#B71C1C)
         // Draft penilaian (sementara, belum dikirim/final): kuning1 (#F7B750)
         // Belum dinilai: abumuda (#D1D5D8)
         $COLOR_LOLOS = '#388E3C';
-        $COLOR_GUGUR = '#E82D1F';
+        $COLOR_GUGUR = '#B71C1C';
         $COLOR_DRAFT = '#F7B750';
         $COLOR_BELUM = '#D1D5D8';
 
@@ -204,7 +203,6 @@ class SaqReviewSection extends Component
         $showDraft = auth()->user()?->role?->nama_role !== 'penilai_eksternal';
 
         $satkerScores = [];
-        $satkerRawScores = [];
         $countLolos = 0;
         $countGugur = 0;
         $countDraft = 0;
@@ -277,13 +275,7 @@ class SaqReviewSection extends Component
             if (!$isKota || !isset($satkerScores[$justDistrict])) {
                 $satkerScores[$justDistrict] = $dataItem;
             }
-
-            if ($score > 0) {
-                $satkerRawScores[$satkerName] = $score;
-            }
         }
-
-        $regionScores = RegionMapHelper::buildRegionScores($satkerRawScores);
 
         return view('livewire.evaluasi.saq-review-section', [
             'period' => $currentPeriod,
@@ -293,7 +285,6 @@ class SaqReviewSection extends Component
             'indicators' => $indicators,
             'indicatorScoresPerKabkot' => $indicatorScoresPerKabkot,
             'satkerScores' => $satkerScores,
-            'regionScores' => $regionScores,
             'countLolos' => $countLolos,
             'countGugur' => $countGugur,
             'countDraft' => $countDraft,

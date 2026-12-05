@@ -637,10 +637,10 @@ class PenilaianService
             $vScore = $sub->visitasi ? ($sub->visitasi->visit_score ?? 0) : 0;
             $predikatColor = match($sub->predikat) {
                 'INFORMATIF'        => '#388E3C',
-                'MENUJU INFORMATIF' => '#68B92E',
-                'CUKUP INFORMATIF'  => '#4C84B0',
-                'KURANG INFORMATIF' => '#F7B750',
-                'TIDAK INFORMATIF'  => '#E82D1F',
+                'MENUJU INFORMATIF' => '#90CC93',
+                'CUKUP INFORMATIF'  => '#F7B750',
+                'KURANG INFORMATIF' => '#EB891B',
+                'TIDAK INFORMATIF'  => '#B71C1C',
                 default             => '#f3f4f6',
             };
             $rowBg = $i % 2 === 0 ? '#ffffff' : '#f9fafb';
@@ -717,7 +717,6 @@ class PenilaianService
                 'avgProv' => 0,
                 'indicators' => collect(),
                 'indicatorScores' => [],
-                'regionScores' => [],
                 'satkerScores' => [],
                 'chartYears' => [],
                 'chartScores' => [],
@@ -850,7 +849,6 @@ class PenilaianService
             ->get();
 
         $satkerScores = [];
-        $satkerRawScores = [];
         foreach ($submissions as $sub) {
             $satkerName = $sub->result->satker->nama_satker ?? '';
             $cleanName = trim(str_replace('BPS', '', $satkerName));
@@ -864,13 +862,7 @@ class PenilaianService
                 'status' => $status,
                 'color' => $color,
             ];
-
-            if ($score > 0) {
-                $satkerRawScores[$satkerName] = $score;
-            }
         }
-
-        $regionScores = RegionMapHelper::buildRegionScores($satkerRawScores);
 
         $latestKabagKomentar = KabagKomentar::where('id_periode', $period->id_periode)
             ->with('user')
@@ -892,7 +884,6 @@ class PenilaianService
             'avgProv',
             'indicators',
             'indicatorScores',
-            'regionScores',
             'satkerScores',
             'chartYears',
             'chartScores',

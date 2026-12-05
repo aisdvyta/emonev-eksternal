@@ -29,73 +29,37 @@
         background: white !important;
     }
 </style>
+@include('components.charts.map-reset-control')
 <script>
     /* ============================================================
      * Leaflet Map Component (Evaluator & Kabag Overview Map)
      * ============================================================ */
-    window._regionScores = @json($regionScores ?? []);
     window._satkerScores = @json($satkerScores ?? []);
 
     function getMapPredikatColor(score, predikat) {
         var s = parseFloat(score || 0);
         var p = (predikat || '').toUpperCase();
+        if (p === 'BELUM DINILAI') return '#94a3b8';
         if (p === 'INFORMATIF' || s >= 90) return '#388E3C';
-        if (p === 'MENUJU INFORMATIF' || (s >= 80 && s < 90)) return '#68B92E';
-        if (p === 'CUKUP INFORMATIF' || (s >= 60 && s < 80)) return '#4C84B0';
-        if (p === 'KURANG INFORMATIF' || (s >= 40 && s < 60)) return '#F7B750';
-        if (p === 'TIDAK INFORMATIF' || (s > 0 && s < 40)) return '#E82D1F';
+        if (p === 'MENUJU INFORMATIF' || (s >= 80 && s < 90)) return '#90CC93';
+        if (p === 'CUKUP INFORMATIF' || (s >= 60 && s < 80)) return '#F7B750';
+        if (p === 'KURANG INFORMATIF' || (s >= 40 && s < 60)) return '#EB891B';
+        if (p === 'TIDAK INFORMATIF' || (s > 0 && s < 40)) return '#B71C1C';
         return '#94a3b8';
     }
 
-    var regionMap = {
-        'Surabaya': 'surabaya',
-        'Sidoarjo': 'surabaya',
-        'Gresik': 'surabaya',
-        'Mojokerto': 'surabaya',
-        'Malang': 'malang',
-        'Batu': 'malang',
-        'Madiun': 'mataraman_barat',
-        'Pacitan': 'mataraman_barat',
-        'Ponorogo': 'mataraman_barat',
-        'Magetan': 'mataraman_barat',
-        'Ngawi': 'mataraman_barat',
-        'Trenggalek': 'mataraman_barat',
-        'Nganjuk': 'mataraman_barat',
-        'Kediri': 'mataraman_timur',
-        'Blitar': 'mataraman_timur',
-        'Tulungagung': 'mataraman_timur',
-        'Jombang': 'mataraman_timur',
-        'Bojonegoro': 'pantura',
-        'Tuban': 'pantura',
-        'Lamongan': 'pantura',
-        'Jember': 'tapal_kuda_tengah',
-        'Lumajang': 'tapal_kuda_tengah',
-        'Probolinggo': 'tapal_kuda_tengah',
-        'Pasuruan': 'tapal_kuda_tengah',
-        'Banyuwangi': 'ujung_timur',
-        'Bondowoso': 'ujung_timur',
-        'Situbondo': 'ujung_timur',
-        'Bangkalan': 'madura',
-        'Sampang': 'madura',
-        'Pamekasan': 'madura',
-        'Sumenep': 'madura'
-    };
-
     function _getMapData() {
-        var regions = window._regionScores || {};
         var satkerScores = window._satkerScores || {};
         var bridge = document.getElementById('map-data-bridge');
         if (bridge) {
             try {
-                var r = bridge.getAttribute('data-region-scores');
                 var s = bridge.getAttribute('data-satker-scores');
-                if (r) regions = JSON.parse(r);
                 if (s) satkerScores = JSON.parse(s);
             } catch (e) {
                 console.error("Error parsing map data bridge:", e);
             }
         }
-        return { regions: regions, satkerScores: satkerScores };
+        return { satkerScores: satkerScores };
     }
 
     function renderEvaluatorGeojsonLayer(map, data) {
@@ -109,7 +73,6 @@
         }
 
         var mapData = _getMapData();
-        var regions = mapData.regions;
         var satkerScores = mapData.satkerScores;
 
         var geojsonLayer = L.geoJSON(data, {
@@ -134,12 +97,6 @@
 
                 if (satkerData && satkerData.score > 0) {
                     fillColor = getMapPredikatColor(satkerData.score, satkerData.predikat || satkerData.status);
-                } else {
-                    var regionKey = regionMap[cleanName] || regionMap[rawName] || 'pantura';
-                    var regionData = regions[regionKey];
-                    if (regionData) {
-                        fillColor = getMapPredikatColor(regionData.score, regionData.predikat || regionData.status);
-                    }
                 }
 
                 return {
@@ -147,7 +104,7 @@
                     weight: 1.5,
                     opacity: 1,
                     color: 'white',
-                    fillOpacity: 0.7
+                    fillOpacity: 0.85
                 };
             },
             onEachFeature: function(feature, layer) {
@@ -186,9 +143,6 @@
                     }
                 }
 
-                var regionKey = regionMap[cleanName] || regionMap[rawName] || 'pantura';
-                var regionData = regions[regionKey];
-
                 var scoreVal = '0.00';
                 var statusVal = 'BELUM DINILAI';
                 var colorVal = '#94a3b8';
@@ -200,21 +154,22 @@
                         statusVal = (satkerData.score > 0) ? '' : 'BELUM DINILAI';
                     }
                     colorVal = getMapPredikatColor(satkerData.score, statusVal);
-                } else if (regionData) {
-                    scoreVal = parseFloat(regionData.score || 0).toFixed(2);
-                    statusVal = regionData.predikat || regionData.status || 'BELUM DINILAI';
-                    colorVal = getMapPredikatColor(regionData.score, statusVal);
                 }
+
+                var upper = String(colorVal).toUpperCase();
+                var isPale = upper === '#F7B750';
+                var isLightGreen = upper === '#90CC93';
+                var scoreColor = isPale ? '#B45309' : (isLightGreen ? '#388E3C' : colorVal);
+                var badgeText = isPale ? '#713F12' : (isLightGreen ? '#14532D' : '#FFFFFF');
 
                 var tooltipContent = `
                     <div class="font-sans text-xs">
                         <div class="font-extrabold text-sm mb-1 text-slate-800">${normName}</div>
-                        <div class="text-xs text-slate-500 font-semibold mb-1">Wilayah: ${regionData ? (regionData.name || regionKey) : '-'}</div>
                         <div class="flex items-center justify-between mb-1.5 gap-4">
                             <span class="text-slate-500 font-medium">Skor Indeks:</span>
-                            <span class="font-black text-sm" style="color: ${colorVal};">${scoreVal}</span>
+                            <span class="font-black text-sm" style="color: ${scoreColor};">${scoreVal}</span>
                         </div>
-                        <div class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold text-white uppercase tracking-wider" style="background-color: ${colorVal};">
+                        <div class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wider" style="background-color: ${colorVal}; color: ${badgeText};">
                             ${statusVal}
                         </div>
                     </div>
@@ -263,7 +218,7 @@
         }).addTo(map);
 
         window._evaluatorGeojsonLayer = geojsonLayer;
-        map.setView([-7.5360, 112.2384], 8);
+        map.setView(window.MAP_HOME_VIEW.center, window.MAP_HOME_VIEW.zoom);
     }
 
     function initEvaluatorMap() {
@@ -327,9 +282,12 @@
             scrollWheelZoom: false,
             attributionControl: false,
             bounceAtZoomLimits: false
-        }).setView([-7.5360, 112.2384], 8);
+        }).setView(window.MAP_HOME_VIEW.center, window.MAP_HOME_VIEW.zoom);
 
         window.myMap = map;
+
+        // Tombol reset: kembali ke tampilan awal (didefinisikan di charts/map-reset-control)
+        window.addMapResetControl(map);
 
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
             maxZoom: 16,

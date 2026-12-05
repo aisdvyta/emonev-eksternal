@@ -1,3 +1,4 @@
+@include('components.charts.map-reset-control')
 <script>
     (function() {
         window.initOperatorMap = function() {
@@ -25,9 +26,12 @@
                 scrollWheelZoom: false,
                 attributionControl: false,
                 bounceAtZoomLimits: false
-            }).setView([-7.5360, 112.2384], 8);
+            }).setView(window.MAP_HOME_VIEW.center, window.MAP_HOME_VIEW.zoom);
 
             window.myMap = map;
+
+            // Tombol reset: kembali ke tampilan awal (didefinisikan di charts/map-reset-control)
+            window.addMapResetControl(map);
 
             L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
                 maxZoom: 16,
@@ -37,47 +41,10 @@
                 keepBuffer: 2
             }).addTo(map);
 
-            var regionMap = {
-                'Surabaya': 'surabaya',
-                'Sidoarjo': 'surabaya',
-                'Gresik': 'surabaya',
-                'Mojokerto': 'surabaya',
-                'Malang': 'malang',
-                'Batu': 'malang',
-                'Madiun': 'mataraman_barat',
-                'Pacitan': 'mataraman_barat',
-                'Ponorogo': 'mataraman_barat',
-                'Magetan': 'mataraman_barat',
-                'Ngawi': 'mataraman_barat',
-                'Trenggalek': 'mataraman_barat',
-                'Nganjuk': 'mataraman_barat',
-                'Kediri': 'mataraman_timur',
-                'Blitar': 'mataraman_timur',
-                'Tulungagung': 'mataraman_timur',
-                'Jombang': 'mataraman_timur',
-                'Bojonegoro': 'pantura',
-                'Tuban': 'pantura',
-                'Lamongan': 'pantura',
-                'Jember': 'tapal_kuda_tengah',
-                'Lumajang': 'tapal_kuda_tengah',
-                'Probolinggo': 'tapal_kuda_tengah',
-                'Pasuruan': 'tapal_kuda_tengah',
-                'Banyuwangi': 'ujung_timur',
-                'Bondowoso': 'ujung_timur',
-                'Situbondo': 'ujung_timur',
-                'Bangkalan': 'madura',
-                'Sampang': 'madura',
-                'Pamekasan': 'madura',
-                'Sumenep': 'madura'
-            };
-
-            var regions = @json($regionScores);
             var satkerScores = @json($satkerScores);
             var userSatkerName =
                 '{{ $submission && $submission->user ? $submission->user->masterSatker->nama_satker ?? '' : Auth::user()->masterSatker->nama_satker ?? '' }}';
             var cleanUserSatker = userSatkerName.replace('BPS', '').trim().toLowerCase();
-            var currentRegionKey =
-                '{{ $regionMap[$submission && $submission->user ? $submission->user->masterSatker->nama_satker ?? '' : Auth::user()->masterSatker->nama_satker ?? ''] ?? '' }}';
 
             fetch('/data/east-java-districts.geojson')
                 .then(response => response.json())
@@ -109,12 +76,6 @@
 
                             if (satkerData && satkerData.score > 0) {
                                 fillColor = satkerData.color;
-                            } else {
-                                var regionKey = regionMap[cleanName] || regionMap[rawName] || 'pantura';
-                                var regionData = regions[regionKey];
-                                if (regionData) {
-                                    fillColor = regionData.color;
-                                }
                             }
 
                             return {
@@ -122,7 +83,7 @@
                                 weight: 1.5,
                                 opacity: 1,
                                 color: 'white',
-                                fillOpacity: 0.7
+                                fillOpacity: 0.85
                             };
                         },
                         onEachFeature: function(feature, layer) {
@@ -142,8 +103,6 @@
                             }
                             var cleanName = rawName.replace(/Kabupaten|Kota/g, '').trim();
                             var satkerData = satkerScores[normName] || satkerScores[rawName];
-                            var regionKey = regionMap[cleanName] || regionMap[rawName] || 'pantura';
-                            var regionData = regions[regionKey];
 
                             var scoreVal = '0.00';
                             var statusVal = 'BELUM DINILAI';
@@ -153,26 +112,26 @@
                                 scoreVal = parseFloat(satkerData.score).toFixed(2);
                                 statusVal = satkerData.status;
                                 colorVal = satkerData.color;
-                            } else if (regionData) {
-                                scoreVal = parseFloat(regionData.score).toFixed(2);
-                                statusVal = regionData.status;
-                                colorVal = regionData.color;
                             }
 
                             var isUserSatker = (normName.toLowerCase() === cleanUserSatker.toLowerCase());
                             var suffix = isUserSatker ? ' (Anda)' : '';
+                            var upper = String(colorVal).toUpperCase();
+                            var isPale = upper === '#F7B750';
+                            var isLightGreen = upper === '#90CC93';
+                            var scoreColor = isPale ? '#B45309' : (isLightGreen ? '#388E3C' : colorVal);
+                            var badgeText = isPale ? '#713F12' : (isLightGreen ? '#14532D' : '#FFFFFF');
+
                             var tooltipContent = `
                         <div class="font-sans text-xs">
                             <div class="font-extrabold text-sm mb-1 text-slate-800">${normName}${suffix}</div>
-                            <div class="text-xs text-slate-500 font-semibold mb-1">Wilayah: ${regionData ? regionData.name : '-'}</div>
                             <div class="flex items-center justify-between mb-1.5 gap-4">
                                 <span class="text-slate-500 font-medium">Skor Indeks:</span>
-                                <span class="font-black text-sm" style="color: ${colorVal};">${scoreVal}</span>
+                                <span class="font-black text-sm" style="color: ${scoreColor};">${scoreVal}</span>
                             </div>
-                            <div class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold text-white uppercase tracking-wider mb-2" style="background-color: ${colorVal};">
+                            <div class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold uppercase tracking-wider mb-2" style="background-color: ${colorVal}; color: ${badgeText};">
                                 ${statusVal}
                             </div>
-                            <p class="text-xs text-slate-500 leading-snug border-t border-slate-100 pt-1.5">${regionData ? regionData.desc : ''}</p>
                         </div>
                     `;
 
@@ -232,7 +191,7 @@
                         }
                     }).addTo(map);
 
-                    map.setView([-7.5360, 112.2384], 8);
+                    map.setView(window.MAP_HOME_VIEW.center, window.MAP_HOME_VIEW.zoom);
 
                     setTimeout(function() {
                         map.invalidateSize();

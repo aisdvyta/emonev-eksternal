@@ -378,42 +378,7 @@ class PenilaianMonitoringTable extends Component
         $filteredRecords = $filteredRecords->values();
         $filteredTotal = $filteredRecords->count();
  
-        // Geographic mapping scores calculation
-        $regionMap = [
-            'BPS Kota Surabaya'         => 'surabaya',          'BPS Kabupaten Sidoarjo'    => 'surabaya',
-            'BPS Kabupaten Gresik'      => 'surabaya',          'BPS Kabupaten Mojokerto'   => 'surabaya',
-            'BPS Kota Mojokerto'        => 'surabaya',
-            'BPS Kabupaten Malang'      => 'malang',            'BPS Kota Malang'           => 'malang',
-            'BPS Kota Batu'             => 'malang',
-            'BPS Kabupaten Madiun'      => 'mataraman_barat',   'BPS Kota Madiun'           => 'mataraman_barat',
-            'BPS Kabupaten Pacitan'     => 'mataraman_barat',   'BPS Kabupaten Ponorogo'    => 'mataraman_barat',
-            'BPS Kabupaten Magetan'     => 'mataraman_barat',   'BPS Kabupaten Ngawi'       => 'mataraman_barat',
-            'BPS Kabupaten Trenggalek'  => 'mataraman_barat',   'BPS Kabupaten Nganjuk'     => 'mataraman_barat',
-            'BPS Kabupaten Kediri'      => 'mataraman_timur',   'BPS Kota Kediri'           => 'mataraman_timur',
-            'BPS Kabupaten Blitar'      => 'mataraman_timur',   'BPS Kota Blitar'           => 'mataraman_timur',
-            'BPS Kabupaten Tulungagung' => 'mataraman_timur',   'BPS Kabupaten Jombang'     => 'mataraman_timur',
-            'BPS Kabupaten Bojonegoro'  => 'pantura',           'BPS Kabupaten Tuban'       => 'pantura',
-            'BPS Kabupaten Lamongan'    => 'pantura',
-            'BPS Kabupaten Jember'      => 'tapal_kuda_tengah', 'BPS Kabupaten Lumajang'    => 'tapal_kuda_tengah',
-            'BPS Kabupaten Probolinggo' => 'tapal_kuda_tengah', 'BPS Kota Probolinggo'      => 'tapal_kuda_tengah',
-            'BPS Kabupaten Pasuruan'    => 'tapal_kuda_tengah', 'BPS Kota Pasuruan'         => 'tapal_kuda_tengah',
-            'BPS Kabupaten Banyuwangi'  => 'ujung_timur',       'BPS Kabupaten Bondowoso'   => 'ujung_timur',
-            'BPS Kabupaten Situbondo'   => 'ujung_timur',
-            'BPS Kabupaten Bangkalan'   => 'madura',            'BPS Kabupaten Sampang'     => 'madura',
-            'BPS Kabupaten Pamekasan'   => 'madura',            'BPS Kabupaten Sumenep'     => 'madura',
-        ];
- 
-        $regionScores = [
-            'surabaya'         => ['name' => 'Surabaya & Sidoarjo', 'score' => 0.0, 'status' => 'BELUM DINILAI', 'color' => '#94a3b8'],
-            'malang'           => ['name' => 'Malang Raya',         'score' => 0.0, 'status' => 'BELUM DINILAI', 'color' => '#94a3b8'],
-            'mataraman_barat'  => ['name' => 'Mataraman Barat',     'score' => 0.0, 'status' => 'BELUM DINILAI', 'color' => '#94a3b8'],
-            'mataraman_timur'  => ['name' => 'Mataraman Timur',     'score' => 0.0, 'status' => 'BELUM DINILAI', 'color' => '#94a3b8'],
-            'pantura'          => ['name' => 'Pantura',             'score' => 0.0, 'status' => 'BELUM DINILAI', 'color' => '#94a3b8'],
-            'tapal_kuda_tengah'=> ['name' => 'Tapal Kuda Tengah',  'score' => 0.0, 'status' => 'BELUM DINILAI', 'color' => '#94a3b8'],
-            'ujung_timur'      => ['name' => 'Ujung Timur',        'score' => 0.0, 'status' => 'BELUM DINILAI', 'color' => '#94a3b8'],
-            'madura'           => ['name' => 'Wilayah Madura',     'score' => 0.0, 'status' => 'BELUM DINILAI', 'color' => '#94a3b8'],
-        ];
- 
+        // Skor per satker untuk peta sebaran (tanpa rata-rata wilayah)
         $satkerScores = [];
         foreach ($currentPeriodRecords as $sub) {
             $satkerName = $sub->result->satker->nama_satker ?? '';
@@ -422,44 +387,17 @@ class PenilaianMonitoringTable extends Component
             $status = $sub->predikat;
  
             if ($score >= 90)      { $color = '#388E3C'; }
-            elseif ($score >= 80)  { $color = '#68B92E'; }
-            elseif ($score >= 60)  { $color = '#4C84B0'; }
-            elseif ($score >= 40)  { $color = '#F7B750'; }
-            else                  { $color = ($score > 0) ? '#E82D1F' : '#94a3b8'; }
+            elseif ($score >= 80)  { $color = '#90CC93'; }
+            elseif ($score >= 60)  { $color = '#F7B750'; }
+            elseif ($score >= 40)  { $color = '#EB891B'; }
+            else                  { $color = ($score > 0) ? '#B71C1C' : '#94a3b8'; }
  
             $satkerScores[$cleanName] = [
                 'score' => $score,
                 'status' => $status,
                 'color' => $color,
             ];
- 
-            $regionKey = $regionMap[$satkerName] ?? null;
-            if ($regionKey && $score > 0) {
-                if (!isset($regionScores[$regionKey]['sum'])) {
-                    $regionScores[$regionKey]['sum'] = 0;
-                    $regionScores[$regionKey]['count'] = 0;
-                }
-                $regionScores[$regionKey]['sum'] += $score;
-                $regionScores[$regionKey]['count'] += 1;
-            }
         }
- 
-        foreach ($regionScores as $key => &$r) {
-            if (isset($r['count']) && $r['count'] > 0) {
-                $r['score'] = round($r['sum'] / $r['count'], 2);
-                if ($r['score'] >= 90)      { $r['status'] = 'Informatif';        $r['color'] = '#388E3C'; }
-                elseif ($r['score'] >= 80)  { $r['status'] = 'Menuju Informatif'; $r['color'] = '#68B92E'; }
-                elseif ($r['score'] >= 60)  { $r['status'] = 'Cukup Informatif';  $r['color'] = '#4C84B0'; }
-                elseif ($r['score'] >= 40)  { $r['status'] = 'Kurang Informatif'; $r['color'] = '#F7B750'; }
-                else                        { $r['status'] = 'Tidak Informatif';  $r['color'] = '#E82D1F'; }
-            } else {
-                $r['score'] = 0.00;
-                $r['status'] = 'BELUM DINILAI';
-                $r['color'] = '#94a3b8';
-            }
-            unset($r['sum'], $r['count']);
-        }
-        unset($r);
  
         // Manual pagination on filtered records
         $currentPage   = $this->getPage() ?: 1;
@@ -528,7 +466,6 @@ class PenilaianMonitoringTable extends Component
             'countSudahSAQ'           => $countSudahSAQ,
             'countSudahVisit'         => $countSudahVisit,
             'countSudahInterview'     => $countSudahInterview,
-            'regionScores'            => $regionScores,
             'satkerScores'            => $satkerScores,
             'indicators'              => $indicators,
             'indicatorScoresPerKabkot' => $indicatorScoresPerKabkot,

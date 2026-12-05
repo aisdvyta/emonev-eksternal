@@ -239,7 +239,7 @@
             <!-- Row 2: Map Container -->
             <div
                 class="relative bg-putihbg border border-abubiru rounded-xl p-2 sm:p-4 overflow-hidden h-72.5 sm:h-90 flex items-center justify-center map-container">
-                <div id="map-data-bridge" data-region-scores="{{ json_encode($regionScores) }}"
+                <div id="map-data-bridge"
                     data-satker-scores="{{ json_encode($satkerScores) }}" style="display: none;"></div>
                 <div wire:ignore id="map-sebaran" class="w-full h-full rounded-lg"
                     style="min-height: 270px; z-index: 1;"></div>
@@ -252,19 +252,22 @@
                             class="w-2.5 h-2.5 rounded-full bg-hijau shrink-0"></span>
                         Informatif (90 - 100)</span>
                     <span class="inline-flex items-center gap-1.5"><span
-                            class="w-2.5 h-2.5 rounded-full bg-hijauneon shrink-0"></span>
+                            class="w-2.5 h-2.5 rounded-full bg-hijau2 shrink-0"></span>
                         Menuju Informatif (80 - 89,9)</span>
                     <span class="inline-flex items-center gap-1.5"><span
-                            class="w-2.5 h-2.5 rounded-full bg-biru4 shrink-0"></span>
+                            class="w-2.5 h-2.5 rounded-full bg-kuning1 shrink-0"></span>
                         Cukup Informatif (60 - 79,9)</span>
                 </div>
                 <div class="flex flex-wrap justify-center gap-x-3.5 gap-y-1.5">
                     <span class="inline-flex items-center gap-1.5"><span
-                            class="w-2.5 h-2.5 rounded-full bg-kuning1 shrink-0"></span>
+                            class="w-2.5 h-2.5 rounded-full bg-oren2 shrink-0"></span>
                         Kurang Informatif (40 - 59,9)</span>
                     <span class="inline-flex items-center gap-1.5"><span
-                            class="w-2.5 h-2.5 rounded-full bg-merah2 shrink-0"></span>
+                            class="w-2.5 h-2.5 rounded-full bg-merah1 shrink-0"></span>
                         Tidak Informatif (&lt; 39,9)</span>
+                    <span class="inline-flex items-center gap-1.5"><span
+                            class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:#94a3b8"></span>
+                        Belum Dinilai</span>
                 </div>
             </div>
         </div>

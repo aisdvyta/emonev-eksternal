@@ -95,8 +95,8 @@ class="mb-6 space-y-6">
                 <span class="w-2.5 h-2.5 rounded-full bg-hijau"></span>
                 Lolos: <strong class="font-black">{{ $countLolos }}</strong>
             </span>
-            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-merah2/10 text-merah2 border border-merah2/20 shadow-2xs">
-                <span class="w-2.5 h-2.5 rounded-full bg-merah2"></span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-merah1/10 text-merah1 border border-merah1/20 shadow-2xs">
+                <span class="w-2.5 h-2.5 rounded-full bg-merah1"></span>
                 Gugur: <strong class="font-black">{{ $countGugur }}</strong>
             </span>
             @if ($showDraft)
@@ -252,17 +252,13 @@ class="mb-6 space-y-6">
                 <div wire:ignore id="perbandingan-list-chart-saq" data-echarts="true" style="width: 100%; height: 100%; min-height: 270px;" class="absolute inset-0"></div>
             </div>
 
-            <!-- Legend Predikat Indikator -->
+            <!-- Legend Nilai Indikator: 90-100 hijau tua, 80-89 kuning, 0-79 oranye, 0 abu -->
             <div class="flex flex-col items-center gap-y-2 text-xs font-bold text-biru4 mt-4 border-t border-slate-100 pt-4 pb-1">
                 <div class="flex flex-wrap justify-center gap-x-3.5 gap-y-1.5">
-                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-hijau shrink-0"></span> Informatif (90 - 100)</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-hijauneon shrink-0"></span> Menuju Informatif (80 - 89,9)</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-biru4 shrink-0"></span> Cukup Informatif (60 - 79,9)</span>
-                </div>
-                <div class="flex flex-wrap justify-center gap-x-3.5 gap-y-1.5">
-                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-kuning1 shrink-0"></span> Kurang Informatif (40 - 59,9)</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-merah2 shrink-0"></span> Tidak Informatif (&lt; 39,9)</span>
-                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-abumuda shrink-0"></span> Belum Selesai Dinilai (0)</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#1B5E20;"></span> 90 – 100</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#E8A317;"></span> 80 – 89</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#E8590C;"></span> 0 – 79</span>
+                    <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:#D1D5D8;"></span> Belum Selesai Dinilai (0)</span>
                 </div>
             </div>
         </div>
@@ -275,7 +271,6 @@ class="mb-6 space-y-6">
 
             <!-- Data Bridge -->
             <div id="saq-map-data-bridge"
-                data-region-scores="{{ json_encode($regionScores) }}"
                 data-satker-scores="{{ json_encode($satkerScores) }}" style="display: none;"></div>
 
             <!-- Header -->
@@ -310,7 +305,7 @@ class="mb-6 space-y-6">
                     <span class="text-slate-700">Lolos (Nilai SAQ &ge; {{ rtrim(rtrim(number_format($threshold, 2, '.', ''), '0'), '.') }})</span>
                 </span>
                 <span class="inline-flex items-center gap-2">
-                    <span class="w-3 h-3 rounded-full bg-merah2 shrink-0"></span>
+                    <span class="w-3 h-3 rounded-full bg-merah1 shrink-0"></span>
                     <span class="text-slate-700">Gugur (Nilai SAQ &lt; {{ rtrim(rtrim(number_format($threshold, 2, '.', ''), '0'), '.') }})</span>
                 </span>
                 @if ($showDraft)
@@ -331,6 +326,22 @@ class="mb-6 space-y-6">
 
 {{-- Scripts for Histogram, Mapchart, and Card Exporter --}}
 @push('scripts')
+@include('components.charts.map-reset-control')
+<style>
+    .custom-tooltip {
+        background: white !important;
+        border: 1px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05) !important;
+        padding: 12px 16px !important;
+        font-family: 'Plus Jakarta Sans', sans-serif !important;
+        color: #0f172a !important;
+        opacity: 1 !important;
+        pointer-events: none !important;
+        z-index: 9999 !important;
+    }
+    .custom-tooltip::before { border-top-color: white !important; }
+</style>
 <script>
 (function() {
     // -------------------------------------------------------------
@@ -338,12 +349,10 @@ class="mb-6 space-y-6">
     // -------------------------------------------------------------
     function getIndikatorColor(score) {
         var s = parseFloat(score || 0);
-        if (s <= 0) return '#D1D5D8'; // abumuda jika 0 / belum selesai dinilai
-        if (s >= 90) return '#388E3C'; // hijau
-        if (s >= 80) return '#68B92E'; // hijauneon
-        if (s >= 60) return '#4C84B0'; // biru4
-        if (s >= 40) return '#F7B750'; // kuning1
-        return '#E82D1F';              // merah2
+        if (s <= 0) return '#D1D5D8'; // abumuda: belum selesai dinilai
+        if (s >= 90) return '#1B5E20'; // hijau tua
+        if (s >= 80) return '#E8A317'; // kuning
+        return '#E8590C';              // oranye
     }
 
     // -------------------------------------------------------------
@@ -438,11 +447,17 @@ class="mb-6 space-y-6">
             tooltip: {
                 trigger: 'axis',
                 axisPointer: { type: 'shadow' },
+                backgroundColor: 'rgba(255,255,255,0.97)',
+                borderWidth: 0,
+                shadowBlur: 12,
+                shadowColor: 'rgba(0,0,0,0.1)',
+                textStyle: { color: '#0f172a', fontSize: 12 },
                 formatter: function(params) {
                     var p = params[0];
-                    var scoreText = p.value > 0 ? (p.value.toFixed(2) + '%') : '0.00% (Belum Selesai Dinilai)';
-                    return '<div style="font-weight: bold; margin-bottom: 4px;">' + (p.data.fullName || p.name) + '</div>' +
-                           'Skor SAQ: <span style="font-weight: 800; color:' + p.color + ';">' + scoreText + '</span>';
+                    var scoreText = p.value > 0 ? p.value.toFixed(2) : '0.00 (Belum Selesai Dinilai)';
+                    return '<div style="font-weight:800;margin-bottom:6px;max-width:220px;white-space:normal;">' + (p.data.fullName || p.name) + '</div>' +
+                           '<span style="font-weight:600;color:#475569;">Skor SAQ:</span> ' +
+                           '<span style="font-weight:800;color:' + p.color + ';">' + scoreText + '</span>';
                 }
             },
             xAxis: {
@@ -452,8 +467,8 @@ class="mb-6 space-y-6">
                     interval: 0,
                     rotate: 20,
                     fontSize: 10,
-                    color: '#4987A0',
-                    fontWeight: 600
+                    color: '#64748b',
+                    fontWeight: 'bold'
                 },
                 axisTick: { show: false },
                 axisLine: { lineStyle: { color: '#E3E9ED' } }
@@ -462,9 +477,9 @@ class="mb-6 space-y-6">
                 type: 'value',
                 max: 100,
                 axisLabel: {
-                    formatter: '{value}%',
-                    fontSize: 10,
-                    color: '#737780'
+                    formatter: '{value}',
+                    color: '#94a3b8',
+                    fontWeight: 'bold'
                 },
                 splitLine: { lineStyle: { color: '#F3F8FB', type: 'dashed' } }
             },
@@ -473,6 +488,16 @@ class="mb-6 space-y-6">
                 type: 'bar',
                 barWidth: '40%',
                 data: seriesData,
+                label: {
+                    show: true,
+                    position: 'top',
+                    formatter: function(p) {
+                        return p.value > 0 ? Number(p.value).toFixed(0) : '';
+                    },
+                    color: '#334155',
+                    fontWeight: 'bold',
+                    fontSize: 10
+                },
                 animationDuration: 400,
                 animationEasing: 'cubicOut'
             }]
@@ -589,7 +614,7 @@ class="mb-6 space-y-6">
                             <span class="text-slate-500 font-medium">Skor SAQ:</span>
                             <span class="font-black text-sm" style="color: ${colorVal};">${scoreVal}</span>
                         </div>
-                        <div class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-bold text-white uppercase tracking-wider" style="background-color: ${colorVal};">
+                        <div class="inline-flex items-center rounded-full px-2 py-0.5 text-xs font-bold text-white uppercase tracking-wider" style="background-color: ${colorVal};">
                             ${statusVal}
                         </div>
                     </div>
@@ -680,9 +705,12 @@ class="mb-6 space-y-6">
             zoomControl: true,
             scrollWheelZoom: false,
             attributionControl: false
-        }).setView([-7.5360, 112.2384], 8);
+        }).setView(window.MAP_HOME_VIEW.center, window.MAP_HOME_VIEW.zoom);
 
         window.mySaqMap = map;
+
+        // Tombol reset: kembali ke tampilan awal (didefinisikan di charts/map-reset-control)
+        window.addMapResetControl(map);
 
         L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}', {
             maxZoom: 16,
@@ -779,13 +807,12 @@ class="mb-6 space-y-6">
 
                         // Legend Rows
                         var legends = [
-                            { text: 'Informatif (90 - 100)', color: '#388E3C' },
-                            { text: 'Menuju Informatif (80 - 89,9)', color: '#68B92E' },
-                            { text: 'Cukup Informatif (60 - 79,9)', color: '#4C84B0' }
+                            { text: '90 - 100', color: '#1B5E20' },
+                            { text: '80 - 89', color: '#E8A317' },
+                            { text: '0 - 79', color: '#E8590C' }
                         ];
                         var legends2 = [
-                            { text: 'Kurang Informatif (40 - 59,9)', color: '#F7B750' },
-                            { text: 'Tidak Informatif (< 39,9)', color: '#E82D1F' }
+                            { text: 'Belum Selesai Dinilai (0)', color: '#D1D5D8' }
                         ];
 
                         var legY1 = chartY + CHART_H + 20;
@@ -1019,7 +1046,7 @@ class="mb-6 space-y-6">
             // Legends: Lolos, Gugur, Belum Dinilai (sesuai app.css)
             var legends = [
                 { text: 'Lolos (Nilai SAQ \u2265 {{ rtrim(rtrim(number_format($threshold, 2, '.', ''), '0'), '.') }})', color: '#388E3C' },
-                { text: 'Gugur (Nilai SAQ < {{ rtrim(rtrim(number_format($threshold, 2, '.', ''), '0'), '.') }})', color: '#E82D1F' },
+                { text: 'Gugur (Nilai SAQ < {{ rtrim(rtrim(number_format($threshold, 2, '.', ''), '0'), '.') }})', color: '#B71C1C' },
                 @if ($showDraft)
                 { text: 'Draft Penilaian (sementara)', color: '#F7B750' },
                 @endif

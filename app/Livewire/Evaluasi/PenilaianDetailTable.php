@@ -331,10 +331,10 @@ class PenilaianDetailTable extends Component
             'total' => $totalCount,
             'items' => [
                 ['count' => $countInformatif, 'pct' => $pctInformatif, 'label' => 'INFORMATIF', 'color' => '#388E3C'],
-                ['count' => $countMenuju, 'pct' => $pctMenuju, 'label' => 'MENUJU INFORMATIF', 'color' => '#68B92E'],
-                ['count' => $countCukup, 'pct' => $pctCukup, 'label' => 'CUKUP INFORMATIF', 'color' => '#4C84B0'],
-                ['count' => $countKurang, 'pct' => $pctKurang, 'label' => 'KURANG INFORMATIF', 'color' => '#F7B750'],
-                ['count' => $countTidak, 'pct' => $pctTidak, 'label' => 'TIDAK INFORMATIF', 'color' => '#E82D1F'],
+                ['count' => $countMenuju, 'pct' => $pctMenuju, 'label' => 'MENUJU INFORMATIF', 'color' => '#90CC93'],
+                ['count' => $countCukup, 'pct' => $pctCukup, 'label' => 'CUKUP INFORMATIF', 'color' => '#F7B750'],
+                ['count' => $countKurang, 'pct' => $pctKurang, 'label' => 'KURANG INFORMATIF', 'color' => '#EB891B'],
+                ['count' => $countTidak, 'pct' => $pctTidak, 'label' => 'TIDAK INFORMATIF', 'color' => '#B71C1C'],
                 ['count' => $countBelum, 'pct' => $pctBelum, 'label' => 'BELUM DINILAI', 'color' => '#94a3b8'],
             ]
         ]);

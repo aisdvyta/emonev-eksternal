@@ -224,10 +224,10 @@ class PenilaianController extends Controller
             'total' => $totalCount,
             'items' => [
                 ['color' => '#388E3C', 'label' => 'INFORMATIF',       'count' => $countInf,    'pct' => $pct($countInf)],
-                ['color' => '#68B92E', 'label' => 'MENUJU INFORMATIF', 'count' => $countMenuju, 'pct' => $pct($countMenuju)],
-                ['color' => '#4C84B0', 'label' => 'CUKUP INFORMATIF',  'count' => $countCukup,  'pct' => $pct($countCukup)],
-                ['color' => '#F7B750', 'label' => 'KURANG INFORMATIF', 'count' => $countKurang, 'pct' => $pct($countKurang)],
-                ['color' => '#E82D1F', 'label' => 'TIDAK INFORMATIF',  'count' => $countTidak,  'pct' => $pct($countTidak)],
+                ['color' => '#90CC93', 'label' => 'MENUJU INFORMATIF', 'count' => $countMenuju, 'pct' => $pct($countMenuju)],
+                ['color' => '#F7B750', 'label' => 'CUKUP INFORMATIF',  'count' => $countCukup,  'pct' => $pct($countCukup)],
+                ['color' => '#EB891B', 'label' => 'KURANG INFORMATIF', 'count' => $countKurang, 'pct' => $pct($countKurang)],
+                ['color' => '#B71C1C', 'label' => 'TIDAK INFORMATIF',  'count' => $countTidak,  'pct' => $pct($countTidak)],
                 ['color' => '#94a3b8', 'label' => 'BELUM DINILAI',     'count' => $countBelum,  'pct' => $pct($countBelum)],
             ],
         ]);

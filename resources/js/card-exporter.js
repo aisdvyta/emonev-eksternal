@@ -350,12 +350,13 @@ function copyPetaCard(btn) {
 
         var legends = [
             { text: 'Informatif (90 - 100)', color: '#388E3C' },
-            { text: 'Menuju Informatif (80 - 89,9)', color: '#5FB463' },
-            { text: 'Cukup Informatif (60 - 79,9)', color: '#FEE9A3' }
+            { text: 'Menuju Informatif (80 - 89,9)', color: '#90CC93' },
+            { text: 'Cukup Informatif (60 - 79,9)', color: '#F7B750' }
         ];
         var legends2 = [
             { text: 'Kurang Informatif (40 - 59,9)', color: '#EB891B' },
-            { text: 'Tidak Informatif (< 39,9)', color: '#E82D1F' }
+            { text: 'Tidak Informatif (< 39,9)', color: '#B71C1C' },
+            { text: 'Belum Dinilai', color: '#94a3b8' }
         ];
 
         var legY1 = mapY + MAP_H + 24;
@@ -729,10 +730,10 @@ function copyDonutCard(btn) {
 
         var items = [
             { label: 'Informatif', color: '#388E3C' },
-            { label: 'Menuju Informatif', color: '#4c84b0' },
-            { label: 'Cukup Informatif', color: '#68B92E' },
-            { label: 'Kurang Informatif', color: '#F7B750' },
-            { label: 'Tidak Informatif', color: '#E82D1F' },
+            { label: 'Menuju Informatif', color: '#90CC93' },
+            { label: 'Cukup Informatif', color: '#F7B750' },
+            { label: 'Kurang Informatif', color: '#EB891B' },
+            { label: 'Tidak Informatif', color: '#B71C1C' },
             { label: 'Belum Dinilai', color: '#94a3b8' }
         ];
 

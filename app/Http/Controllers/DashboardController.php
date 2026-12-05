@@ -162,7 +162,6 @@ class DashboardController extends Controller
 
         $satkerScores = [];
         $validScores = [];
-        $satkerRawScores = [];
 
         foreach ($allSubmissions as $sub) {
             $satkerName = $sub->result->satker->nama_satker ?? '';
@@ -180,11 +179,9 @@ class DashboardController extends Controller
 
             if ($score > 0) {
                 $validScores[] = $score;
-                $satkerRawScores[$satkerName] = $score;
             }
         }
 
-        $regionScores = RegionMapHelper::buildRegionScores($satkerRawScores);
         $avgScore = count($validScores) > 0 ? round(array_sum($validScores) / count($validScores), 2) : 0;
 
         $phaseInfo = $period->getPhaseInfo($allSubmissions);
@@ -212,7 +209,6 @@ class DashboardController extends Controller
             'period'            => $period,
             'avgScore'          => $avgScore,
             'agenda'            => $agenda,
-            'regionScores'      => $regionScores,
             'satkerScores'      => $satkerScores,
             'phase'             => $phase,
             'phaseWaiting'      => $phaseWaiting,
